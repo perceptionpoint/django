@@ -212,9 +212,13 @@ class ModelBase(type):
         # to the class.
         # for obj_name, obj in contributable_attrs.items():
         # PP Update: Set *all* attrs again, not only remaining ones, so the attrs order
-        # will still matter (definition of property named `foo` after django field named
-        # `foo` will take place instead of the previous field, order matter
+        # will still matter (e.g. a property named `foo_id` defined after a
+        # ForeignKey named `foo` wins over the field's attname descriptor).
+        # Skip dunders: type.__new__ already handles them (e.g. __init_subclass__
+        # as an implicit classmethod) and re-setting the raw attr breaks them.
         for obj_name, obj in attrs.items():
+            if obj_name.startswith("__") and obj_name.endswith("__"):
+                continue
             new_class.add_to_class(obj_name, obj)
 
         # All the fields of any type declared on this model

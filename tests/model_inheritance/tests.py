@@ -286,6 +286,22 @@ class ModelInheritanceTests(TestCase):
         self.assertEqual(saved_kwargs, kwargs)
 
     @isolate_apps("model_inheritance")
+    def test_attr_defined_after_field_wins(self):
+        # PP fork behavior: attributes defined after a field take precedence
+        # over the field's attname descriptor, attrs order matters.
+        class Parent(models.Model):
+            pass
+
+        class Child(models.Model):
+            parent = models.ForeignKey(Parent, on_delete=models.CASCADE)
+
+            @property
+            def parent_id(self):
+                return "property"
+
+        self.assertIsInstance(Child.parent_id, property)
+
+    @isolate_apps("model_inheritance")
     def test_set_name(self):
         class ClassAttr:
             called = None
